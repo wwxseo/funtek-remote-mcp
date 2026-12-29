@@ -1,8 +1,8 @@
 {
   "name": "funtek-remote-mcp",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "description": "Official public read-only Remote MCP Server for Funtek Sintered Stone (stonefuntek.com) — B2B sintered stone slab catalog search, slab & MOQ calculator, FOB/20GP budget estimator, technical specs, and RFQ handoff.",
+  "description": "Official public read-only Remote MCP Server (v2.0, 15 tools) for Funtek Sintered Stone (stonefuntek.com) — B2B sintered stone slab catalog, specs, comparison, 20GP container shipping plan, FOB budget, lifecycle cost & RFQ handoff.",
   "homepage": "https://stonefuntek.com",
   "repository": {
     "type": "git",
