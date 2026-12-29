@@ -849,6 +849,13 @@ export default {
       }, null, 2), { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders() } });
     }
 
+    if (request.method === "GET" && url.pathname === "/mcp") {
+      return new Response("Method Not Allowed: stateless POST-only MCP endpoint", {
+        status: 405,
+        headers: { Allow: "POST, OPTIONS", ...corsHeaders() }
+      });
+    }
+
     if (request.method === "POST" && (url.pathname === "/mcp" || url.pathname === "/")) {
       let msg;
       try { msg = await request.json(); } catch { return jsonRpc(null, null, { code: -32700, message: "Parse error" }); }
