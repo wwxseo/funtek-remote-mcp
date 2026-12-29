@@ -791,6 +791,24 @@ export default {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: corsHeaders() });
 
+    if (request.method === "GET" && url.pathname === "/.well-known/ai-catalog.json") {
+      return new Response(JSON.stringify({
+        name: "Funtek Sintered Stone",
+        description: "Factory-direct B2B manufacturer and exporter of 340+ sintered stone slabs (3mm–20mm), countertops, shower trays, and washbasins.",
+        url: STORE,
+        mcp_servers: [
+          {
+            name: "Funtek Sintered Stone MCP",
+            description: "15 read-only B2B sintered stone procurement tools: live catalog search, slab & MOQ calculator, 20GP shipping plan, 2026 FOB budget estimator, technical specs, lifecycle cost, and RFQ/sample handoff.",
+            url: `${url.origin}/mcp`,
+            transport: "streamable-http",
+            repository: "https://github.com/wwxseo/funtek-remote-mcp",
+            homepage: STORE
+          }
+        ]
+      }, null, 2), { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders() } });
+    }
+
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
       return new Response(JSON.stringify({
         ok: true,
