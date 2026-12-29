@@ -342,13 +342,28 @@ function stripHtml(html) {
     .trim();
 }
 
+const CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
+const memCache = new Map();
+
+async function fetchStoreJson(path) {
+  const now = Date.now();
+  const cached = memCache.get(path);
+  if (cached && now - cached.ts < CACHE_TTL_MS) {
+    return cached.data;
+  }
+  const resp = await fetch(STORE + path, {
+    headers: { Accept: "application/json", "User-Agent": USER_AGENT },
+    cf: { cacheTtl: 3600, cacheEverything: true }
+  });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const data = await resp.json();
+  memCache.set(path, { ts: now, data });
+  return data;
+}
+
 async function fetchCollectionsSafe() {
   try {
-    const resp = await fetch(`${STORE}/collections.json?limit=50`, {
-      headers: { Accept: "application/json", "User-Agent": USER_AGENT }
-    });
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
+    const data = await fetchStoreJson("/collections.json?limit=50");
     if (!data.collections?.length) throw new Error("Empty");
     return {
       source: "live",
@@ -388,9 +403,7 @@ async function handleTool(name, args = {}) {
         const path = args.collection
           ? `/collections/${encodeURIComponent(args.collection)}/products.json?limit=250`
           : "/products.json?limit=250";
-        const resp = await fetch(STORE + path, { headers: { Accept: "application/json", "User-Agent": USER_AGENT } });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const json = await resp.json();
+        const json = await fetchStoreJson(path);
         const matches = (json.products || []).filter((p) => {
           if (!tokens.length) return true;
           const hay = [p.title, p.handle, p.product_type, ...(p.tags || []), ...(p.variants || []).map((v) => v.title)].join(" ").toLowerCase();
@@ -429,11 +442,8 @@ async function handleTool(name, args = {}) {
       let liveProduct = null;
       if (args.product) {
         try {
-          const resp = await fetch(`${STORE}/products/${encodeURIComponent(args.product)}.js`, {
-            headers: { Accept: "application/json", "User-Agent": USER_AGENT }
-          });
-          if (resp.ok) {
-            const p = await resp.json();
+          const p = await fetchStoreJson(`/products/${encodeURIComponent(args.product)}.js`);
+          if (p && p.handle) {
             liveProduct = {
               handle: p.handle,
               title: p.title,
