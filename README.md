@@ -39,13 +39,19 @@ npx wrangler login
 npx wrangler deploy
 ```
 
+### Live Public MCP Endpoint (Streamable HTTP)
+
+- **Endpoint:** `https://funtek-remote-mcp.lindacui0913.workers.dev/mcp`
+- **Health Check:** `https://funtek-remote-mcp.lindacui0913.workers.dev/health`
+- **AI Catalog:** `https://funtek-remote-mcp.lindacui0913.workers.dev/.well-known/ai-catalog.json`
+
 ### MCP Client Configuration (Streamable HTTP)
 
 ```json
 {
   "mcpServers": {
     "funtek-sintered-stone": {
-      "url": "https://mcp.stonefuntek.com/mcp"
+      "url": "https://funtek-remote-mcp.lindacui0913.workers.dev/mcp"
     }
   }
 }
