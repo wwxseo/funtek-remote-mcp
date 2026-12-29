@@ -810,12 +810,24 @@ export default {
 
     if (request.method === "GET" && url.pathname === "/.well-known/mcp/server-card.json") {
       return new Response(JSON.stringify({
-        serverInfo: SERVER_INFO,
-        protocolVersion: PROTOCOL_VERSION,
+        name: "com.stonefuntek/funtek-sintered-stone-mcp",
+        version: SERVER_INFO.version,
         title: "Funtek Sintered Stone MCP",
         description: "Official public read-only Remote MCP Server for Funtek Sintered Stone (stonefuntek.com) — 15 B2B sintered stone procurement tools including catalog search, slab & MOQ calculator, 20GP shipping plan, FOB budget estimator, technical specs, lifecycle cost, and RFQ/sample handoff.",
+        websiteUrl: STORE,
         homepage: STORE,
-        repository: "https://github.com/wwxseo/funtek-remote-mcp",
+        repository: {
+          url: "https://github.com/wwxseo/funtek-remote-mcp",
+          source: "github"
+        },
+        remotes: [
+          {
+            type: "streamable-http",
+            url: `${url.origin}/mcp`
+          }
+        ],
+        serverInfo: SERVER_INFO,
+        protocolVersion: PROTOCOL_VERSION,
         transport: {
           type: "streamable-http",
           endpoint: `${url.origin}/mcp`
@@ -823,7 +835,7 @@ export default {
         authentication: { required: false },
         capabilities: { tools: { listChanged: false } },
         tools: TOOLS
-      }, null, 2), { status: 200, headers: { "Content-Type": "application/mcp-server-card+json", ...corsHeaders() } });
+      }, null, 2), { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders() } });
     }
 
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
