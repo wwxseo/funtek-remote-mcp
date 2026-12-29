@@ -793,20 +793,37 @@ export default {
 
     if (request.method === "GET" && url.pathname === "/.well-known/ai-catalog.json") {
       return new Response(JSON.stringify({
-        name: "Funtek Sintered Stone",
-        description: "Factory-direct B2B manufacturer and exporter of 340+ sintered stone slabs (3mm–20mm), countertops, shower trays, and washbasins.",
-        url: STORE,
-        mcp_servers: [
+        specVersion: "1.0",
+        host: {
+          displayName: "Funtek Sintered Stone",
+          identifier: `did:web:${url.host}`
+        },
+        entries: [
           {
-            name: "Funtek Sintered Stone MCP",
-            description: "15 read-only B2B sintered stone procurement tools: live catalog search, slab & MOQ calculator, 20GP shipping plan, 2026 FOB budget estimator, technical specs, lifecycle cost, and RFQ/sample handoff.",
-            url: `${url.origin}/mcp`,
-            transport: "streamable-http",
-            repository: "https://github.com/wwxseo/funtek-remote-mcp",
-            homepage: STORE
+            identifier: "urn:air:stonefuntek.com:funtek-sintered-stone:mcp",
+            type: "application/mcp-server-card+json",
+            url: `${url.origin}/.well-known/mcp/server-card.json`
           }
         ]
       }, null, 2), { status: 200, headers: { "Content-Type": "application/json", ...corsHeaders() } });
+    }
+
+    if (request.method === "GET" && url.pathname === "/.well-known/mcp/server-card.json") {
+      return new Response(JSON.stringify({
+        serverInfo: SERVER_INFO,
+        protocolVersion: PROTOCOL_VERSION,
+        title: "Funtek Sintered Stone MCP",
+        description: "Official public read-only Remote MCP Server for Funtek Sintered Stone (stonefuntek.com) — 15 B2B sintered stone procurement tools including catalog search, slab & MOQ calculator, 20GP shipping plan, FOB budget estimator, technical specs, lifecycle cost, and RFQ/sample handoff.",
+        homepage: STORE,
+        repository: "https://github.com/wwxseo/funtek-remote-mcp",
+        transport: {
+          type: "streamable-http",
+          endpoint: `${url.origin}/mcp`
+        },
+        authentication: { required: false },
+        capabilities: { tools: { listChanged: false } },
+        tools: TOOLS
+      }, null, 2), { status: 200, headers: { "Content-Type": "application/mcp-server-card+json", ...corsHeaders() } });
     }
 
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
